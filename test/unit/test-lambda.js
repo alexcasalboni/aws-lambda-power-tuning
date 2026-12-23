@@ -28,7 +28,7 @@ lambdaMock.on(InvokeCommand).resolves({});
 const powerValues = [128, 256, 512, 1024];
 process.env.defaultPowerValues = powerValues.join(',');
 process.env.minRAM = 128;
-process.env.baseCosts = '{"x86_64": {"ap-east-1":2.9e-9,"af-south-1":2.8e-9,"me-south-1":2.6e-9,"eu-south-1":2.4e-9,"default":2.1e-9}, "arm64": {"default":1.7e-9}}';
+process.env.baseCosts = '{"x86_64": {"ap-east-1":2.9e-9,"af-south-1":2.8e-9,"me-south-1":2.6e-9,"me-central-1":2.6e-9,"eu-south-1":2.4e-9,"ap-northeast-3":2.7e-9,"cn-north-1":0.0000000142,"cn-northwest-1":0.0000000142,"default":2.1e-9}, "arm64": {"ap-east-1":2.3e-9,"af-south-1":2.2e-9,"me-south-1":2.1e-9,"me-central-1":2.1e-9,"eu-south-1":2e-9,"cn-north-1":0.0000000113,"cn-northwest-1":0.0000000113,"default":1.7e-9}}';
 const fakeContext = {};
 
 // variables used during tests
