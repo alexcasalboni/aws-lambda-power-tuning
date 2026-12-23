@@ -1,5 +1,7 @@
 'use strict';
 
+const fs = require('fs');
+const path = require('path');
 const sinon = require('sinon');
 const expect = require('expect.js');
 
@@ -19,7 +21,9 @@ process.env.sfCosts = `{"us-gov-west-1": 0.00003,"eu-north-1": 0.000025,
 "us-east-2": 0.000025,"ap-south-1": 0.0000285,"ap-southeast-1": 0.000025,
 "us-gov-east-1": 0.00003,"ca-central-1": 0.000025,"eu-west-1": 0.000025,
 "us-west-2": 0.000025,"sa-east-1": 0.0000375}`;
-process.env.baseCosts = '{"x86_64": {"ap-east-1":2.9e-9,"af-south-1":2.8e-9,"me-south-1":2.6e-9,"eu-south-1":2.4e-9,"default":2.1e-9}, "arm64": {"default":1.7e-9}}';
+// use the same prices that are deployed with template.yml
+const template = fs.readFileSync(path.join(__dirname, '../../template.yml'), 'utf8');
+process.env.baseCosts = template.match(/baseCosts: '(.+)'/)[1];
 
 
 process.env.AWS_REGION = 'af-south-1';
@@ -626,6 +630,22 @@ describe('Lambda Utils', () => {
 
         it('should return default base price', () => {
             expect(utils.lambdaBaseCost('eu-west-1', 'arm64')).to.be(1.7e-9);
+        });
+
+        // prices per ms at 128MB, in CNY for the cn-* regions and in USD for the others
+        [
+            ['ap-east-1', 2.9e-9, 2.3e-9],
+            ['af-south-1', 2.8e-9, 2.2e-9],
+            ['me-south-1', 2.6e-9, 2.1e-9],
+            ['me-central-1', 2.6e-9, 2.1e-9],
+            ['eu-south-1', 2.4e-9, 2e-9],
+            ['cn-north-1', 1.42e-8, 1.13e-8],
+            ['cn-northwest-1', 1.42e-8, 1.13e-8],
+        ].forEach(([region, x86Price, arm64Price]) => {
+            it('should return regional base prices for ' + region, () => {
+                expect(utils.lambdaBaseCost(region, 'x86_64')).to.be(x86Price);
+                expect(utils.lambdaBaseCost(region, 'arm64')).to.be(arm64Price);
+            });
         });
 
         it('should explode if invalid architecture', () => {
